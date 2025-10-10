@@ -111,7 +111,8 @@ private:
     double joint_gain_limit_ { M_PI };
     double joint_gain_change_per_seconds_ { M_PI / 20.0 };
 
-    std::vector<double> joint_accelerations_ { M_PI, M_PI, M_PI };
+    bool joints_have_acceleration_limits_ { true };
+    std::vector<double> joint_accelerations_limits_ { M_PI, M_PI, M_PI };
 
     double joint_trajectory_publish_rate_hz_ { 50.0 };
 
@@ -243,7 +244,6 @@ private:
                 sensor_msgs::msg::JointState state { joint_states_received_ };
                 if (state.velocity.empty()) {
                     for (int i = 0; i < 6; i++) {
-                        state.position.push_back(0.0);
                         state.velocity.push_back(0.0);
                     }
                     state.name = joint_names_;
@@ -284,10 +284,10 @@ private:
                 state.velocity.at(2) = joint_3_mag * joint_gain_;
 
                 for (size_t i = 0; i < 3; i++) {
-                    state.position[i] += 0.5 * (prev_point_.velocities[i] + state.velocity[i]) / joint_trajectory_publish_rate_hz_;
-                    point.positions.push_back(state.position.at(i));
                     point.velocities.push_back(state.velocity.at(i));
-                    point.accelerations.push_back(joint_accelerations_.at(i));
+                    if (joints_have_acceleration_limits_) {   
+                        point.accelerations.push_back(joint_accelerations_limits_.at(i));
+                    }
                 }
 
                 // Calculate gripper dutycycles
@@ -393,7 +393,9 @@ private:
         maximum_angular_z_velocity_ = this->declare_parameter("maximum_angular_z_velocity_", maximum_angular_z_velocity_);
         
         joint_gain_limit_ = this->declare_parameter("joint_gain_limit", joint_gain_limit_);
-        joint_accelerations_ = this->declare_parameter("joint_accelerations", joint_accelerations_);
+
+        joints_have_acceleration_limits_ = this->declare_parameter("joints_have_acceleration_limits", joints_have_acceleration_limits_);
+        joint_accelerations_limits_ = this->declare_parameter("joint_acceleration_limits", joint_accelerations_limits_);
 
         cmd_vel_publish_rate_hz_ = this->declare_parameter("cmd_vel_publish_rate", cmd_vel_publish_rate_hz_);
         joint_trajectory_publish_rate_hz_ = this->declare_parameter("joint_trajectory_publish_rate", joint_trajectory_publish_rate_hz_);
