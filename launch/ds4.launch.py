@@ -15,7 +15,7 @@ from launch_xml.launch_description_sources import XMLLaunchDescriptionSource
 
 def generate_launch_description():
     
-    package_name='rover_controllers' #<--- CHANGE ME
+    package_name='rover_teleoperation' #<--- CHANGE ME
 
     # Check if we're told to use sim time
     use_sim_time = LaunchConfiguration('use_sim_time')
