@@ -31,7 +31,7 @@ joy_receiver:
     maximum_angular_z_velocity: 2.0
 
     joints_have_acceleration_limits: true 
-    joint_accelerations_limits: [3.1416, 3.1416, 3.1416]
+    joint_accelerations_limits: [0.314159, 0.314159, 0.314159]
 
     cmd_vel_publish_rate: 50.0
     joint_trajectory_publish_rate: 50.0

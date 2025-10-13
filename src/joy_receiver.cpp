@@ -107,12 +107,12 @@ private:
 
     // Manipulator Parameters
 
-    double joint_gain_ { M_PI / 10.0 };
-    double joint_gain_limit_ { M_PI };
-    double joint_gain_change_per_seconds_ { M_PI / 20.0 };
+    double joint_gain_ { M_PI / 50.0 };
+    double joint_gain_limit_ { M_PI / 10.0 };
+    double joint_gain_change_per_seconds_ { M_PI / 50.0 };
 
     bool joints_have_acceleration_limits_ { true };
-    std::vector<double> joint_accelerations_limits_ { M_PI, M_PI, M_PI };
+    std::vector<double> joint_accelerations_limits_ { M_PI / 10.0, M_PI / 10.0, M_PI / 10.0 };
 
     double joint_trajectory_publish_rate_hz_ { 50.0 };
 
