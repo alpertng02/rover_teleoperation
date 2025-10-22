@@ -124,6 +124,31 @@ private:
     rclcpp::Time prev_joy_received_time_ { this->get_clock()->now() };
     rclcpp::Time prev_joint_states_received_time_ { this->get_clock()->now() };
 
+    void publish_zero_cmd_vel() {
+        geometry_msgs::msg::Twist zero_twist;
+        zero_twist.linear.x = 0.0;
+        zero_twist.angular.z = 0.0;
+        cmd_vel_publisher_->publish(zero_twist);
+    }
+
+    void publish_zero_joint_trajectory() {
+        trajectory_msgs::msg::JointTrajectory zero_traj;
+        zero_traj.header.stamp = this->get_clock()->now();
+        zero_traj.header.frame_id = joint_trajectory_link_;
+        zero_traj.joint_names = joint_names_;
+
+        trajectory_msgs::msg::JointTrajectoryPoint zero_point;
+        zero_point.velocities.resize(joint_names_.size(), 0.0);
+        if (joints_have_acceleration_limits_) {
+            zero_point.accelerations = joint_accelerations_limits_;
+        } else {
+            zero_point.accelerations.resize(joint_names_.size(), 0.0);
+        }
+        zero_traj.points.push_back(zero_point);
+
+        joint_trajectory_publisher_->publish(zero_traj);
+    }
+
     void cmd_vel_publish_callback() {
         geometry_msgs::msg::Twist cmd_vel {};
 
@@ -243,9 +268,7 @@ private:
 
                 sensor_msgs::msg::JointState state { joint_states_received_ };
                 if (state.velocity.empty()) {
-                    for (int i = 0; i < 6; i++) {
-                        state.velocity.push_back(0.0);
-                    }
+                    state.velocity.resize(joint_names_.size(), 0.0);
                     state.name = joint_names_;
                     state.header.frame_id = joint_trajectory_link_;
                 } else {
@@ -285,7 +308,7 @@ private:
 
                 for (size_t i = 0; i < 3; i++) {
                     point.velocities.push_back(state.velocity.at(i));
-                    if (joints_have_acceleration_limits_) {   
+                    if (joints_have_acceleration_limits_) {
                         point.accelerations.push_back(joint_accelerations_limits_.at(i));
                     }
                 }
@@ -376,7 +399,7 @@ private:
         throttle_axis_ = this->declare_parameter("throttle_joy_axis", throttle_axis_);
 
         turbo_enable_button_ = this->declare_parameter("turbo_enable_button", turbo_enable_button_);
-        joy_enable_button_ = this->declare_parameter("joy_enable_button_", joy_enable_button_);
+        joy_enable_button_ = this->declare_parameter("joy_enable_button", joy_enable_button_);
 
         joint_1_axis_ = this->declare_parameter("joint_1_axis", joint_1_axis_);
         joint_2_axis_ = this->declare_parameter("joint_2_axis", joint_2_axis_);
@@ -389,9 +412,9 @@ private:
 
         joints_gain_increase_axis_ = this->declare_parameter("joints_gain_increase_axis", joints_gain_increase_axis_);
 
-        maximum_linear_x_velocity_ = this->declare_parameter("maximum_linear_x_velocity_", maximum_linear_x_velocity_);
-        maximum_angular_z_velocity_ = this->declare_parameter("maximum_angular_z_velocity_", maximum_angular_z_velocity_);
-        
+        maximum_linear_x_velocity_ = this->declare_parameter("maximum_linear_x_velocity", maximum_linear_x_velocity_);
+        maximum_angular_z_velocity_ = this->declare_parameter("maximum_angular_z_velocity", maximum_angular_z_velocity_);
+
         joint_gain_limit_ = this->declare_parameter("joint_gain_limit", joint_gain_limit_);
 
         joints_have_acceleration_limits_ = this->declare_parameter("joints_have_acceleration_limits", joints_have_acceleration_limits_);
